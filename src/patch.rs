@@ -1,4 +1,4 @@
-use crate::consts::{PATCH_URL_STR, PUB_KEY_B64};
+use crate::consts::{PATCH_PB, PATCH_PB_OLD, PATCH_URL, PATCH_URL_STR, PUB_KEY_B64};
 use crate::log::file_log;
 use crate::version::ResolvedVersion;
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
@@ -177,14 +177,14 @@ fn is_b64_data_char(b: u8) -> bool {
 }
 
 /// Attempts to locate the license server URL RVA (`licserv`) in `.rdata`.
-pub unsafe fn autoscan_licserv() -> Option<usize> {
+pub unsafe fn autoscan_licserv(lumaurl: &str) -> Option<usize> {
     unsafe {
-        let exact = find_all_strings("https://license.lumabar.xyz");
+        let exact = find_all_strings(&lumaurl);
         if exact.len() == 1 {
             return Some(exact[0]);
         }
 
-        let prefix = find_all_strings("https://license.lumabar.");
+        let prefix = find_all_strings(&lumaurl[..lumaurl.len() - 4]);
         if prefix.len() == 1 {
             return Some(prefix[0]);
         }
@@ -195,7 +195,8 @@ pub unsafe fn autoscan_licserv() -> Option<usize> {
         if base != 0 && anchors.len() == 1 {
             let start_off = (anchors[0] - rdata_rva).min(rdata_size);
             let end_off = (start_off + 128).min(rdata_size);
-            let rdata_slice = std::slice::from_raw_parts((base + rdata_rva) as *const u8, rdata_size);
+            let rdata_slice =
+                std::slice::from_raw_parts((base + rdata_rva) as *const u8, rdata_size);
             let window = &rdata_slice[start_off..end_off];
             if let Some(rel) = window.windows(8).position(|w| w == b"https://") {
                 let tail = &window[rel..window.len().min(rel + 48)];
@@ -210,10 +211,9 @@ pub unsafe fn autoscan_licserv() -> Option<usize> {
 }
 
 /// Attempts to locate the embedded Ed25519 verifying key RVA (`pb`) in `.rdata`.
-pub unsafe fn autoscan_pb() -> Option<usize> {
+pub unsafe fn autoscan_pb(knownpb: &str) -> Option<usize> {
     unsafe {
-        const KNOWN_PB: &str = "qa3dukOqnwUxD6L7+WM4KcnCUOGRecdIc8cAeyuC48A=";
-        let exact = find_all_strings(KNOWN_PB);
+        let exact = find_all_strings(knownpb);
         if exact.len() == 1 {
             return Some(exact[0]);
         }
@@ -256,12 +256,26 @@ pub unsafe fn autoscan_pb() -> Option<usize> {
     }
 }
 
+/// Version parser
+/// Temporary in this file.
+fn parse(v: &str) -> Option<Vec<u32>> {
+    v.split('.').map(|p| p.parse().ok()).collect()
+}
+
 /// Autoscans `.rdata` for both `licserv` (URL RVA) and `pb` (Public Key RVA).
 /// Returns `Some((url_rva, pb_rva))` only when both targets are resolved.
-pub unsafe fn autoscan_offsets() -> Option<(usize, usize)> {
+pub unsafe fn autoscan_offsets(version: &String) -> Option<(usize, usize)> {
     unsafe {
-        let url_rva = autoscan_licserv();
-        let pb_rva = autoscan_pb();
+        let this_ver = parse(version).unwrap();
+        let old_ver = parse("1.2.30").unwrap();
+        let scan_pb = if old_ver >= this_ver {
+            PATCH_PB_OLD
+        } else {
+            PATCH_PB
+        };
+
+        let url_rva = autoscan_licserv(PATCH_URL);
+        let pb_rva = autoscan_pb(scan_pb);
 
         file_log(&format!(
             "[lumierre] Autoscan results: url_rva={:?}, pb_rva={:?}\n",

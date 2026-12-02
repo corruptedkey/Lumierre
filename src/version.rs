@@ -156,7 +156,7 @@ pub fn detect_version(show_dialog: bool) -> Result<ResolvedVersion, String> {
     }
 
     let version = detect_build_version();
-    if let Some((url_rva, pb_rva)) = unsafe { crate::patch::autoscan_offsets() } {
+    if let Some((url_rva, pb_rva)) = unsafe { crate::patch::autoscan_offsets(&version) } {
         return Ok(ResolvedVersion {
             version,
             url_rva,
