@@ -107,6 +107,7 @@ pub fn sign_response(sk: &SigningKey, payload_obj: Value) -> Vec<u8> {
     let wrapper = json!({
         "payload": payload_str,
         "sig":     B64.encode(sig.to_bytes()),
+        "sig_key2":     B64.encode(sig.to_bytes()),
     });
     serde_json::to_vec(&wrapper).unwrap()
 }

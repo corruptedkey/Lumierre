@@ -22,13 +22,6 @@ Lumierre is an in-process proxy for Windows 10 and Windows 11. It sits in the ap
 3. **Memory Adjustment:** Page permissions are temporarily modified using `VirtualProtect` to point the target URL and signature public key to the local adapter.
 4. **Loopback Service:** An embedded TCP server binds to `127.0.0.1:9712`. Incoming requests are parsed, structured, signed with the local private key, and returned.
 
-## Supported versions
-
-| Lumabar Version | Executable SHA-256 | Endpoint URL RVA | Public Key RVA |
-| :--- | :--- | :--- | :--- |
-| **1.2.28** | `484ce4e160a42a5883cee2c8f51d384a5922595846178fb2429455b689bc250f` | `0x135A47E` | `0x135A093` |
-| **1.2.27** | `ef04fee14877329f8c1f351c8dea8de2ae50656e0915f5c4cc5560b21c5eeaab` | `0x13565BE` | `0x13561D3` |
-
 If launched from an untested or updated build of `lumabar.exe`, Lumierre raises an alert dialog displaying the active file hash so new version offsets can be added.
 
 ## Key generation
