@@ -179,14 +179,16 @@ fn is_b64_data_char(b: u8) -> bool {
 /// Attempts to locate the license server URL RVA (`licserv`) in `.rdata`.
 pub unsafe fn autoscan_licserv(lumaurl: &str) -> Option<usize> {
     unsafe {
-        let exact = find_all_strings(&lumaurl);
+        let exact = find_all_strings(lumaurl);
         if exact.len() == 1 {
             return Some(exact[0]);
         }
 
-        let prefix = find_all_strings(&lumaurl[..lumaurl.len() - 4]);
-        if prefix.len() == 1 {
-            return Some(prefix[0]);
+        if lumaurl.len() > 4 {
+            let prefix = find_all_strings(&lumaurl[..lumaurl.len() - 4]);
+            if prefix.len() == 1 {
+                return Some(prefix[0]);
+            }
         }
 
         let base = GetModuleHandleW(ptr::null()) as usize;
@@ -257,25 +259,26 @@ pub unsafe fn autoscan_pb(knownpb: &str) -> Option<usize> {
 }
 
 /// Version parser
-/// Temporary in this file.
 fn parse(v: &str) -> Option<Vec<u32>> {
-    v.split('.').map(|p| p.parse().ok()).collect()
+    v.trim_start_matches(['v', 'V'])
+        .split('-')
+        .next()?
+        .split('.')
+        .map(|p| p.parse().ok())
+        .collect()
 }
 
 /// Autoscans `.rdata` for both `licserv` (URL RVA) and `pb` (Public Key RVA).
 /// Returns `Some((url_rva, pb_rva))` only when both targets are resolved.
-pub unsafe fn autoscan_offsets(version: &String) -> Option<(usize, usize)> {
+pub unsafe fn autoscan_offsets(version: &str) -> Option<(usize, usize)> {
     unsafe {
-        let this_ver = parse(version).unwrap();
-        let old_ver = parse("1.2.30").unwrap();
-        let scan_pb = if old_ver >= this_ver {
-            PATCH_PB_OLD
-        } else {
-            PATCH_PB
+        let scan_pbs = match (parse(version), parse("1.2.30")) {
+            (Some(this_ver), Some(old_ver)) if old_ver >= this_ver => [PATCH_PB_OLD, PATCH_PB],
+            _ => [PATCH_PB, PATCH_PB_OLD],
         };
 
         let url_rva = autoscan_licserv(PATCH_URL);
-        let pb_rva = autoscan_pb(scan_pb);
+        let pb_rva = autoscan_pb(scan_pbs[0]).or_else(|| autoscan_pb(scan_pbs[1]));
 
         file_log(&format!(
             "[lumierre] Autoscan results: url_rva={:?}, pb_rva={:?}\n",

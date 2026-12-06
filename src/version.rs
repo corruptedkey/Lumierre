@@ -30,6 +30,36 @@ pub struct ResolvedVersion {
 
 pub const SUPPORTED_VERSIONS: &[VersionProfile] = &[
     VersionProfile {
+        version: "1.2.36",
+        sha256: "f76d94163d16ec0ab0251e5c795638ad28d3d0a2727fddf2ef16f77268a9f143",
+        url_rva: 0x1485f7e,
+        pb_rva: 0x148572c,
+    },
+    VersionProfile {
+        version: "1.2.35",
+        sha256: "fa22cca93df5a4dff8c9f3d74d6f141bbdab83253b354b7e2a02016ea98cd246",
+        url_rva: 0x1463a6e,
+        pb_rva: 0x146321c,
+    },
+    VersionProfile {
+        version: "1.2.34",
+        sha256: "d2506b893cb83fa31ac5c59a3277d478520a1f49f3824d3bae79d0ec409f4c3f",
+        url_rva: 0x14551b6,
+        pb_rva: 0x1454964,
+    },
+    VersionProfile {
+        version: "1.2.33-beta",
+        sha256: "af2439d19663cdc09a52a004e42bc803d3067a81b5c693eb3b5501d47cc2fc58",
+        url_rva: 0x1455276,
+        pb_rva: 0x1454a24,
+    },
+    VersionProfile {
+        version: "1.2.32-beta",
+        sha256: "0f8eed9561ac8659c3cdc9fdafa4151257069c2133e3a42a69d7ef9cb1f02353",
+        url_rva: 0x14167de,
+        pb_rva: 0x1415f8c,
+    },
+    VersionProfile {
         version: "1.2.31",
         sha256: "8966864d67e9575fceb3bad550c300147c4518aa0c218391c175e8b90cafa079",
         url_rva: 0x13e7140,
