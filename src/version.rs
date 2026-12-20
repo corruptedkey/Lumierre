@@ -30,6 +30,12 @@ pub struct ResolvedVersion {
 
 pub const SUPPORTED_VERSIONS: &[VersionProfile] = &[
     VersionProfile {
+        version: "1.2.37",
+        sha256: "7a201097959383133eceda9c0aa698120cac3f5ecc3c7e0b9382d647cbb5b73d",
+        url_rva: 0x14d4236,
+        pb_rva: 0x14d39ac,
+    },
+    VersionProfile {
         version: "1.2.36",
         sha256: "f76d94163d16ec0ab0251e5c795638ad28d3d0a2727fddf2ef16f77268a9f143",
         url_rva: 0x1485f7e,
