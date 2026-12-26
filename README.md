@@ -2,7 +2,10 @@
 
 **Lumierre provides in-process local validation and server emulation for Lumabar.** It loads alongside the desktop dock as a transparent multimedia proxy DLL (`winmm.dll`), redirecting validation requests to a lightweight local loopback service and signing payloads with Ed25519.
 
-[What it is](#what-lumierre-is) · [How it works](#how-it-works) · [Supported versions](#supported-versions) · [Key generation](#key-generation) · [Building](#building-lumierre) · [Installation](#installation)
+[What it is](#what-lumierre-is) · [How it works](#how-it-works) · [Key generation](#key-generation) · [Building](#building-lumierre) · [Installation](#installation)
+
+> [!NOTE]
+> Lumierre has official mirror on [git.prvkey.ru](https://git.prvkey.ru/corruptedkey/Lumierre)
 
 ## What Lumierre is
 
