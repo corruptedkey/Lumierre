@@ -88,4 +88,6 @@ src/
 
 ## License & Disclaimer
 
+Licensed under the [MIT + No Capture License (MITNC-1.1)](LICENSE) (`LicenseRef-MITNC-1.1`).
+
 This project is intended for research, testing, and compatibility analysis. All product and service names belong to their respective owners.

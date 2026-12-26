@@ -3,6 +3,7 @@ name = "lumierre"
 version = "0.1.0"
 edition = "2024"
 default-run = "keygen"
+license-file = "LICENSE"
 
 [lib]
 name = "winmm"
